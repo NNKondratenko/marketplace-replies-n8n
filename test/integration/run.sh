@@ -32,7 +32,7 @@ echo "--- import"
 docker exec n8n n8n import:workflow --separate --input=/workflows
 
 echo "--- run: Отзывы и вопросы: ответы с ИИ"
-docker exec n8n n8n execute --id=mpRepliesMain001 > run1.log 2>&1 || { cat run1.log; fail "replies workflow failed"; }
+docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=mpRepliesMain001 > run1.log 2>&1 || { cat run1.log; fail "replies workflow failed"; }
 tail -5 run1.log
 
 # Loaded from every account with the right auth
@@ -50,7 +50,7 @@ tail -5 run1.log
 [ "$(count "x.path.endsWith('/sendMessage') && x.body.reply_markup && x.body.parse_mode==='HTML'")" -eq 3 ] || fail "expected 3 messages for approval"
 
 echo "--- second run: nothing twice"
-docker exec n8n n8n execute --id=mpRepliesMain001 > run2.log 2>&1 || { cat run2.log; fail "second run failed"; }
+docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=mpRepliesMain001 > run2.log 2>&1 || { cat run2.log; fail "second run failed"; }
 [ "$(count "x.path==='/anthropic/v1/messages'")" -eq 6 ] || echo "note: static data is kept only for production (trigger) executions; CLI runs may evaluate again"
 
 echo "--- approval through the real webhook"
@@ -75,7 +75,7 @@ sleep 2
 [ "$(count "x.path==='/wb/api/v1/feedbacks/answer' && x.body.id==='Zq81PZEBhH9mrcYdE111'")" -eq 1 ] || fail "update without the secret was acted on"
 
 echo "--- morning digest"
-docker exec n8n n8n execute --id=mpRepliesDigest1 > run3.log 2>&1 || { cat run3.log; fail "digest failed"; }
+docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=mpRepliesDigest1 > run3.log 2>&1 || { cat run3.log; fail "digest failed"; }
 calls | node -e "
 const c=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const d=c.filter(x=>x.path.endsWith('/sendMessage') && /Отзывы и вопросы на/.test(x.body.text)).pop();
