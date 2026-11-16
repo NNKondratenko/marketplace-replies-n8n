@@ -26,8 +26,9 @@ ENV=(
 )
 
 docker run -d --name n8n --network host "${ENV[@]}" -v "$PWD/workflows:/workflows:ro" "$N8N_IMAGE" >/dev/null
-for i in $(seq 1 90); do curl -fsS -o /dev/null http://localhost:5678/healthz && break; sleep 2; done
-curl -fsS http://localhost:5678/healthz >/dev/null || fail "n8n did not start"
+# /healthz answers before the database migrations finish; /healthz/readiness only when n8n can serve.
+ready() { for i in $(seq 1 120); do curl -fsS -o /dev/null http://localhost:5678/healthz/readiness && return 0; sleep 2; done; return 1; }
+ready || fail "n8n did not become ready"
 docker exec n8n n8n --version
 
 echo "--- import"
@@ -58,8 +59,8 @@ docker exec -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=mpRepliesMain00
 echo "--- approval through the real webhook"
 docker exec n8n sh -c 'n8n publish:workflow --id=mpRepliesApprove 2>/dev/null || n8n update:workflow --id=mpRepliesApprove --active=true'
 docker restart n8n >/dev/null
-for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:5678/healthz && break; sleep 2; done
-sleep 3
+ready || fail "n8n did not come back after restart"
+sleep 2
 MSG=$(calls | node -e "
 const c=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const m=c.find(x=>x.path.endsWith('/sendMessage') && x.body.reply_markup && x.body.text.includes('Zq81PZEBhH9mrcYdE111'));
