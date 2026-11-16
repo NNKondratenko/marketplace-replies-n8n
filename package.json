@@ -1,0 +1,12 @@
+{
+  "name": "marketplace-replies-n8n",
+  "private": true,
+  "type": "module",
+  "description": "n8n workflows: AI answers to reviews and questions on Wildberries, Ozon and Yandex Market, several seller accounts, approval in Telegram.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node scripts/build.mjs --check && node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

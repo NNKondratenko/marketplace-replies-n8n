@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Logic tests, workflows up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run check
+
+  n8n:
+    name: Real n8n (Docker) against mock APIs
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: bash test/integration/run.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: n8n-run
+          path: |
+            run*.log
+            calls.json
+            mock.log
