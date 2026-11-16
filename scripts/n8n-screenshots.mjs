@@ -77,9 +77,11 @@ try {
     await shot('n8n-2-run');
   }
 
-  await go('/workflow/mpRepliesApprove');
-  await ev(`(document.querySelector('[data-test-id="zoom-to-fit"]') || {}).click?.(); true`);
-  await sleep(1200);
+  // Approval: the webhook execution from the test (a button press that published the draft).
+  const ax = await ev(`fetch('/rest/executions?filter=' + encodeURIComponent(JSON.stringify({ workflowId: 'mpRepliesApprove' })) + '&limit=5').then((r) => r.json()).catch(() => null)`);
+  const aList = ax?.data?.results ?? ax?.data ?? [];
+  const aFirst = Array.isArray(aList) ? [...aList].sort((a, b) => Number(a.id) - Number(b.id))[0] : null;
+  await go(aFirst?.id ? `/workflow/mpRepliesApprove/executions/${aFirst.id}` : '/workflow/mpRepliesApprove', 7000);
   await shot('n8n-3-approval');
 } finally {
   ws.close();
