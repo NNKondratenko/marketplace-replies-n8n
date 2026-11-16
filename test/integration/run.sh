@@ -3,11 +3,13 @@
 # Telegram button through the real webhook, check what reached the "marketplaces" and "Telegram".
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-N8N_IMAGE=${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:2.47.7}
+N8N_IMAGE=${N8N_IMAGE:-n8nio/n8n:2.47.7}
 M=http://127.0.0.1:9000
 fail() { echo "FAIL: $*"; docker logs n8n 2>&1 | tail -60; exit 1; }
 calls() { curl -fsS "$M/__calls"; }
 count() { calls | node -e "const c=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(c.filter(x=>$1).length)"; }
+
+for i in 1 2 3; do docker pull -q "$N8N_IMAGE" && break; echo "pull failed, retry $i"; sleep 10; done
 
 node test/integration/mock.mjs > mock.log 2>&1 &
 sleep 1
