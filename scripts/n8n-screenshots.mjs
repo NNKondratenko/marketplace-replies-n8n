@@ -69,7 +69,8 @@ try {
 
   const execs = await ev(`fetch('/rest/executions?filter=' + encodeURIComponent(JSON.stringify({ workflowId: 'mpRepliesMain001' })) + '&limit=5').then((r) => r.json()).catch(() => null)`);
   const results = execs?.data?.results ?? execs?.data ?? [];
-  const first = Array.isArray(results) ? results.find((e) => e.status === 'success' || e.finished) ?? results[0] : null;
+  // The first run is the interesting one: everything is new, both branches fire. The second only shows dedupe.
+  const first = Array.isArray(results) ? [...results].sort((a, b) => Number(a.id) - Number(b.id))[0] : null;
   console.log('executions', Array.isArray(results) ? results.length : typeof results, first?.id);
   if (first?.id) {
     await go(`/workflow/mpRepliesMain001/executions/${first.id}`, 7000);
