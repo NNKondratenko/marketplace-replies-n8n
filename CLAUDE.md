@@ -1,6 +1,6 @@
 # marketplace-replies-n8n: working notes
 
-Portfolio case 6 (wave 1, FL project «AI-система на n8n для Ozon, WB и Яндекс Маркета»). n8n workflows answer marketplace reviews and questions with Claude; managers approve the rest in Telegram. The repo stays PRIVATE until its publication day (at most one portfolio repo goes public per day).
+Portfolio case 6 (wave 1, FL project «AI-система на n8n для Ozon, WB и Яндекс Маркета»). n8n workflows answer marketplace reviews and questions with Claude; managers approve the rest in Telegram. Public since 2026-12-01.
 
 ## Commands
 - `npm run build`: regenerates `workflows/*.json` from `workflows/src/**` + `lib/*.mjs`. Always rebuild after editing either; CI fails if they are out of date.
